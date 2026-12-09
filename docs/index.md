@@ -59,7 +59,7 @@ prose just stops being true.
 
 Every claim in the article is registered in
 [`claims.yaml`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/docs/claims.yaml)
-with a verdict and a pointer to the metric that settles it. CI resolves all 67 pointers
+with a verdict and a pointer to the metric that settles it. `scripts/verify_claims.py` resolves all 67 pointers
 against a real run, so a claim in these pages cannot quietly become untrue.
 
 | | Verdict | Count |

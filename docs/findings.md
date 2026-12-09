@@ -2,7 +2,7 @@
 
 Three of the article's claims did not survive contact with the data. The scripts print these
 findings rather than burying them, [the claims ledger](claims.md) records them as
-`contradicted` or `qualified`, and CI fails if they stop being true.
+`contradicted` or `qualified`, and the claims check fails if they stop being true.
 
 This page exists because a companion repo that agrees with its article about everything has
 not been run.

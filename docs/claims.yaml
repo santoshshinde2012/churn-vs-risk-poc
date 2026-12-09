@@ -8,7 +8,7 @@
 # verdict and a pointer to the exact metric in outputs/metrics/*.json that
 # supports or refutes it. `scripts/verify_claims.py` resolves every pointer
 # against a real run, so a claim cannot quietly stop being true: if a seed
-# moves, a threshold changes or a generator is retuned, CI fails and names the
+# moves, a threshold changes or a generator is retuned, the check fails and names the
 # claim that broke.
 #
 # It is also the source of docs/claims.md, the traceability matrix. Edit this
