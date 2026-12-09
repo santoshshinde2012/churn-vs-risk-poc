@@ -20,7 +20,7 @@ exists to make that automatic rather than a matter of care.
 git diff --exit-code docs/claims.md     # ledger re-rendered and committed?
 ```
 
-CI runs exactly these on Python 3.10 through 3.13.
+Run these locally (the project supports Python 3.10 through 3.13). There is no hosted CI.
 
 ## The rule that catches people out
 

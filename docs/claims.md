@@ -8,7 +8,7 @@ metric that settles it.
 
 This page is generated from [`claims.yaml`](claims.yaml) by
 [`scripts/verify_claims.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/scripts/verify_claims.py), which resolves every
-pointer against `outputs/metrics/*.json` from a real run. CI fails if any of them
+pointer against `outputs/metrics/*.json` from a real run. The claims check fails if any of them
 stops holding, so a claim here cannot quietly become untrue.
 
 **28 claims, 67 verified measurements.**
