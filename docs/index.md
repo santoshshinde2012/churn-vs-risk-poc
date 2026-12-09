@@ -2,9 +2,7 @@
 
 **Two production ML pipelines, built end to end — and every claim about them checked.**
 
-Companion code for **[Why Your Churn Model Is Not a Risk Model (And Why It Matters)](https://medium.com/ai-that-ships/why-your-churn-model-is-not-a-risk-model-and-why-it-matters-963e1f9bd2e9)**.
-
-The article argues that churn prediction and fraud prediction are different jobs that need
+Churn prediction and fraud prediction are different jobs that need
 different pipelines. This project builds both and **checks** the claims instead of restating
 them. Three of them did not survive contact with the data; they are written up in
 [Findings](findings.md).
@@ -20,10 +18,6 @@ a month. The distance between acting and knowing is what forces the two systems 
 
 <div class="grid cards" markdown>
 
-- **[The article](https://medium.com/ai-that-ships/why-your-churn-model-is-not-a-risk-model-and-why-it-matters-963e1f9bd2e9)**
-
-    The piece this project accompanies, published on Medium.
-
 - **[Getting started](getting-started.md)**
 
     Install and run in about a minute. No cloud account, no credentials, no network.
@@ -34,7 +28,7 @@ a month. The distance between acting and knowing is what forces the two systems 
 
 - **[Findings](findings.md)**
 
-    The three places the results argue with the article, and what to do instead.
+    The three places the results argue with the claims, and what to do instead.
 
 - **[Architecture](architecture.md)**
 
@@ -57,7 +51,7 @@ a month. The distance between acting and knowing is what forces the two systems 
 Documentation that quotes numbers rots, and it rots silently: the code keeps running, the
 prose just stops being true.
 
-Every claim in the article is registered in
+Every claim is registered in
 [`claims.yaml`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/docs/claims.yaml)
 with a verdict and a pointer to the metric that settles it. `scripts/verify_claims.py` resolves all 67 pointers
 against a real run, so a claim in these pages cannot quietly become untrue.
@@ -69,5 +63,5 @@ against a real run, so a claim in these pages cannot quietly become untrue.
 | 🔴 | Contradicted | 2 |
 | 🔵 | Demonstrated | 3 |
 
-The five non-confirmed verdicts are the reason it exists. A companion repo that agrees with
-its article about everything has not been run.
+The five non-confirmed verdicts are the reason it exists. A ledger where every claim is
+confirmed has not really been tested.

@@ -1,6 +1,6 @@
 """The decision layer, versioned separately from the model.
 
-The article's rule: the model returns a probability and nothing else. A
+The rule: the model returns a probability and nothing else. A
 decision layer decides what the probability means. If the bands are baked into
 the model artifact then changing a business threshold means shipping a new
 model, which is exactly what the separation is supposed to avoid.
@@ -9,7 +9,7 @@ So bands, costs, timeouts and fail behaviour live in policies/*.yaml, are
 loaded at decision time, and carry a version that gets written into every
 inference log row.
 
-Two kinds of policy, because the two sides of the article decide differently:
+Two kinds of policy, because the two sides decide differently:
 
   blocking  the risk side. Above a cost-derived threshold the action is
             refused. Bands underneath it hand off to cheaper interventions.

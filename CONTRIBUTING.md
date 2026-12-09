@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking. This repo is a companion to an article, so it has an unusual
+Thanks for looking. This repo checks its own claims, so it has an unusual
 constraint: **the prose and the numbers have to stay in sync.** Most of the guidance below
 exists to make that automatic rather than a matter of care.
 
@@ -52,10 +52,10 @@ devices with legitimate history, why the holdout is hashed rather than drawn, wh
 threshold is derived rather than typed in. Several comments in this repo document a mistake
 that was made and measured; those are the most valuable ones.
 
-**Results are reported as measured.** Three of the article's claims are contradicted or
+**Results are reported as measured.** Three of the claims are contradicted or
 qualified by the code, and they are written up as such in
 [`docs/findings.md`](docs/findings.md). If your change makes a result inconvenient, report
-it. A companion repo that agrees with its article about everything has not been run.
+it. A ledger where every claim is confirmed has not really been tested.
 
 **Invariants get tests, not comments.** Point-in-time correctness, holdout stability and
 policy validation are all pinned by tests, because breaking any of them makes the metrics

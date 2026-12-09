@@ -1,7 +1,7 @@
 """Metrics that survive class imbalance, plus the calibration checks the
 dollar threshold depends on.
 
-The article's argument is that a cost-based threshold is only meaningful if a
+The argument is that a cost-based threshold is only meaningful if a
 score of 0.9 really means 90%. Asserting calibration by wrapping a model in
 CalibratedClassifierCV is not the same as measuring it, so everything needed to
 measure it lives here.
@@ -105,7 +105,7 @@ def cost_threshold(fp_cost: float, fn_cost: float) -> float:
 
     Act when the expected cost of not acting exceeds the expected cost of
     acting:  p * fn_cost > (1 - p) * fp_cost, so p > fp / (fp + fn).
-    With the article's $500 insult and $150 chargeback that is 0.77, not 0.5.
+    With a $500 insult and $150 chargeback that is 0.77, not 0.5.
     """
     if fp_cost < 0 or fn_cost < 0 or (fp_cost + fn_cost) == 0:
         raise ValueError("costs must be non-negative and not both zero")

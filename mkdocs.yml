@@ -10,8 +10,7 @@
 
 site_name: Churn vs Risk
 site_description: >-
-  Runnable companion code for "Why Your Churn Model Is Not a Risk Model" —
-  two production ML pipelines, built end to end, with every claim verified.
+  Two production ML pipelines, built end to end, with every claim verified.
 site_author: Santosh Shinde
 repo_url: https://github.com/santoshshinde2012/churn-vs-risk-poc
 repo_name: churn-vs-risk-poc

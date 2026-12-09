@@ -8,7 +8,7 @@
 [project]
 name = "churn-vs-risk-poc"
 version = "1.0.0"
-description = "Runnable companion code for 'Why Your Churn Model Is Not a Risk Model'"
+description = "Two production ML pipelines, churn and risk, with every claim verified"
 requires-python = ">=3.10,<3.14"
 
 [tool.pytest.ini_options]

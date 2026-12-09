@@ -1,6 +1,6 @@
 """Churn: the slow path (batch).
 
-The nightly job from the article, end to end:
+The nightly job, end to end:
 
   1. The label is a window you choose. Three windows, three different problems.
   2. Point-in-time features, and what it costs to get that wrong.

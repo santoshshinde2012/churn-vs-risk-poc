@@ -1,6 +1,6 @@
 """Plain rules that run beside the model, as detectors in their own right.
 
-Two reasons they exist, both from the article:
+Two reasons they exist:
 
   1. A confirmed-bad device is not a probability. Rules express certainty the
      model cannot, and they never need a training set.
@@ -132,7 +132,7 @@ def build_blocklist(records, labels, min_confirmed: int = 2, min_fraud_share: fl
     victim's own hardware alone.
 
     On this dataset, dropping the fraud-share condition takes the insult rate
-    from roughly 0.01% to over 1%, which is the whole article in one line of
+    from roughly 0.01% to over 1%, which is the whole argument in one line of
     configuration.
 
     In production this list is fed by the review queue and by confirmed

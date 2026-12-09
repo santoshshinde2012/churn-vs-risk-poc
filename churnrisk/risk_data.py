@@ -2,7 +2,7 @@
 
   1. Late labels. Every fraudulent transaction carries a chargeback filing
      delay, so at any moment the recent past is unlabelled rather than clean.
-     This is the constraint the article says sets the retraining schedule.
+     This is the constraint that sets the retraining schedule.
 
   2. Rings. Organised fraud shares devices and cards across many accounts.
      Per-user velocity features cannot see a ring; network features can. The
@@ -319,7 +319,7 @@ def matured_mask(stream: pd.DataFrame, today_day: float,
 def maturation_curve(stream: pd.DataFrame, max_days: int = 120) -> pd.DataFrame:
     """Share of fraud labels that have arrived, by days since the transaction.
 
-    The article's Figure 1b, measured rather than asserted.
+    Measured rather than asserted.
     """
     delays = stream.loc[stream["is_fraud"] == 1, "cb_delay_days"].values
     grid = np.arange(0, max_days + 1)

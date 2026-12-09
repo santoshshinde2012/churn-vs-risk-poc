@@ -24,11 +24,11 @@ Five scripts. Run them in order the first time — 03, 04 and 05 read artifacts 
 
 20,000 simulated SaaS accounts over 240 days. The simulation exists because the IBM Telco
 dataset — which the first version of this POC used — is a **snapshot with no time axis**,
-and four of the article's churn claims need to know when things happened. Telco is still in
+and four of the churn claims need to know when things happened. Telco is still in
 the pipeline, at the end, as a real-data check that the metric story holds on data nobody
 made up: PR-AUC 0.648 against a 0.265 base rate, precision@200 of 76%.
 
-The simulated book churns at **5.4%** per 30-day window, inside the 2–5% the article quotes
+The simulated book churns at **5.4%** per 30-day window, inside the 2–5% range the claims assume
 for this kind of business.
 
 ### The label is a window you choose
@@ -207,13 +207,13 @@ threshold is arithmetic on these probabilities:
 
 ![Risk calibration](images/risk_calibration.png)
 
-**This result argues with the article.** See
+**This result argues with the claim.** See
 [finding 1](findings.md#1-the-dollar-threshold-is-a-starting-point-not-an-answer).
 
 ### Bands, and the rules beside them
 
 The insult rate at the block threshold is **0.006%** — four legitimate transactions in
-62,000 — which is the number the article's whole insult-rate argument depends on. The bands
+62,000 — which is the number the whole insult-rate argument depends on. The bands
 underneath exist because the block threshold has to stay that high, which leaves real fraud
 below it that still needs handling.
 
@@ -303,7 +303,7 @@ overnight, the first question is which of the two things changed, and the log an
 .venv/bin/python 04_feedback_loops.py
 ```
 
-The section the article calls the one almost nobody talks about. Both systems act on their
+The part almost nobody talks about. Both systems act on their
 own predictions and both damage the data they would retrain on — in opposite directions,
 which is why the two fixes have nothing in common.
 
@@ -331,7 +331,7 @@ bail decisions, where the outcome is only observed for the defendants the judge 
 Two percent of blocked traffic — a small, deliberate, budgeted amount of fraud let through —
 buys back two thirds of a quarter of a PR-AUC point. The third row is worth reading twice:
 the simulated reviewers are wrong 12% of the time, and **a wrong label in the band the model
-is least sure about does more damage than a missing one.** The article's "carefully" is
+is least sure about does more damage than a missing one.** "Carefully" is
 doing a lot of work.
 
 One thing an exploration slice is *not*: a shadow challenger. A challenger in shadow mode
@@ -370,7 +370,7 @@ door. That is not a modelling failure; it is how churn works. An account's reach
 decays as its decline progresses, so by the time a churn model is *confident* about someone,
 the call that would have worked was six weeks ago.
 
-**This result argues with the article.** See
+**This result argues with the claim.** See
 [finding 2](findings.md#2-uplift-modelling-works-as-a-screen-not-as-a-ranker).
 
 ---

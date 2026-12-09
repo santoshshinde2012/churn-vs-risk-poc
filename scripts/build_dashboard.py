@@ -138,7 +138,7 @@ def build() -> str:
 
     # ------------------------------------------------------------ headline --
     add("<h2>The run<span class=rule></span></h2>")
-    add('<p class=lede>Two pipelines built against the same article, and the claims '
+    add('<p class=lede>Two pipelines, and the claims '
         "ledger's verdict on what they showed.</p>")
     add("<div class=grid>")
     add(tile("claims verified", str(len(ledger["claims"])),
@@ -203,7 +203,7 @@ def build() -> str:
         add(tile("insult rate", f"{risk.get('bands', [{}])[0].get('insult_together', 0):.3%}",
                  "good customers blocked", "ok"))
         add("</div>")
-        add("<div class=callout><h3>The threshold argues with the article</h3><p>"
+        add("<div class=callout><h3>The threshold argues with the claim</h3><p>"
             f"The cost model gives <b>{thr.get('derived', 0):.2f}</b>, but blocking there costs "
             f"<b>${thr.get('cost_at_derived', 0):,.0f}</b> against "
             f"<b>${thr.get('cost_at_default_half', 0):,.0f}</b> at the 0.5 default. "
@@ -307,13 +307,13 @@ def build() -> str:
 
     # ------------------------------------------------------------- ledger ---
     add("<h2>Claims ledger<span class=rule></span></h2>")
-    add('<p class=lede>Every claim in the article, with the verdict a real run gives it. '
+    add('<p class=lede>Every claim, with the verdict a real run gives it. '
         "Generated from <code>docs/claims.yaml</code> and verified in CI.</p>")
     add("<div class=scroll><table><tr><th>ID</th><th>Theme</th><th>Claim</th>"
         "<th>Verdict</th></tr>")
     for claim in ledger["claims"]:
         label, tone = VERDICT_STYLE[claim["verdict"]]
-        summary = " ".join(claim["article_claim"].split())
+        summary = " ".join(claim["claim_text"].split())
         if len(summary) > 110:
             summary = summary[:107].rstrip() + "..."
         add(f"<tr><td><code>{claim['id']}</code></td><td>{esc(claim['theme'])}</td>"

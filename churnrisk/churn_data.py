@@ -1,7 +1,7 @@
 """A SaaS engagement history with a real time axis.
 
 The original POC used the IBM Telco snapshot, which has no time in it at all.
-That makes four of the article's churn claims impossible to demonstrate: the
+That makes four of the churn claims impossible to demonstrate: the
 label is a window you choose, features must be built point-in-time, cold start
 needs 30 to 90 days of history, and interventions erase the labels you would
 retrain on. All four need to know when things happened.
@@ -11,8 +11,8 @@ a real-data cross-check that the metric story holds on data nobody made up.
 
 The simulation has four things in it that matter:
 
-  decay        accounts lose interest gradually, over weeks, the way the
-               article describes churn behaving
+  decay        accounts lose interest gradually, over weeks, the way churn
+               typically behaves
   abrupt exits some accounts leave with no warning at all (a contract ends),
                which is the irreducible part no engagement feature can catch
   vacations    long gaps that are not churn. These are what a 14-day label
@@ -34,7 +34,7 @@ from .config import CHURN_ACCOUNTS, CHURN_DAYS, CHURN_MIN_HISTORY, SEED
 
 PLANS = ("starter", "team", "business", "enterprise")
 
-# How an account responds to a retention call. The names are the article's, and
+# How an account responds to a retention call. The names are the conventional ones, and
 # here they are a readable bucketing of two continuous latent traits rather
 # than a hidden column: see treatment_effects() and describe_type() below.
 UPLIFT_TYPES = ("persuadable", "sure_thing", "lost_cause", "sleeping_dog")
@@ -199,7 +199,7 @@ def treatment_effects(eng: Engagement, snapshot: int) -> pd.DataFrame:
 
 
 def describe_type(save_rate, wake_rate, would_churn) -> np.ndarray:
-    """Bucket accounts into the article's four names, for exposition only.
+    """Bucket accounts into the four names, for exposition only.
 
     The names are a readable summary of two continuous traits, not a hidden
     column the model could have found. Nothing in the pipeline branches on them.
@@ -235,7 +235,7 @@ def build_labels(eng: Engagement, snapshot: int, window: int,
                  lookback: int = 30) -> pd.DataFrame:
     """Label the book at `snapshot` using `window` days of forward silence.
 
-    This is the article's Figure 1a: the label is a window you choose, not a
+    The label is a window you choose, not a
     fact about the world. Pick it too short and holidays look like churn; pick
     it too long and the label confirms after it is too late to act on.
     """

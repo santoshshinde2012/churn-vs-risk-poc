@@ -2,9 +2,9 @@
 # THE CLAIMS LEDGER
 # ============================================================================
 #
-# This file is the contract between the article and the code.
+# This file is the contract between the claims and the code.
 #
-# Every substantive claim the article makes is written down here once, with a
+# Every substantive claim is written down here once, with a
 # verdict and a pointer to the exact metric in outputs/metrics/*.json that
 # supports or refutes it. `scripts/verify_claims.py` resolves every pointer
 # against a real run, so a claim cannot quietly stop being true: if a seed
@@ -23,7 +23,7 @@
 #   demonstrated  an engineering practice shown working, not a statistical result
 #
 # The three non-confirmed verdicts are the point of publishing this. A
-# companion repo that agrees with its article about everything has not been run.
+# ledger where every claim is confirmed has not really been tested.
 #
 # ----------------------------------------------------------------------------
 # Evidence pointers
@@ -35,8 +35,6 @@
 # ============================================================================
 
 meta:
-  article: "Why Your Churn Model Is Not a Risk Model (And Why It Matters)"
-  article_url: "https://medium.com/ai-that-ships/why-your-churn-model-is-not-a-risk-model-and-why-it-matters-963e1f9bd2e9"
   ledger_version: "1.0.0"
 
 claims:
@@ -44,10 +42,9 @@ claims:
   # ---------------------------------------------------------------- labels --
   - id: LBL-01
     theme: Labels
-    article_claim: >-
+    claim_text: >-
       The churn label is a window you choose, not a fact. Too short and people
       on holiday get labelled as churned.
-    figure: Fig 1a
     verdict: confirmed
     tested_by: 01_churn_batch_pipeline.py
     where: section 1
@@ -62,10 +59,9 @@ claims:
 
   - id: LBL-02
     theme: Labels
-    article_claim: >-
+    claim_text: >-
       Chargebacks land 30 to 90 days after the transaction, so the newest data
       has no labels yet. This is label maturation.
-    figure: Fig 1b
     verdict: confirmed
     tested_by: 02_risk_realtime_pipeline.py
     where: section 2
@@ -83,7 +79,7 @@ claims:
 
   - id: LBL-03
     theme: Labels
-    article_claim: >-
+    claim_text: >-
       Train only on matured labels. Training on the labels you happen to have
       today means training on frauds marked legitimate.
     verdict: confirmed
@@ -103,7 +99,7 @@ claims:
 
   - id: LBL-04
     theme: Labels
-    article_claim: >-
+    claim_text: >-
       Validate on a time-based split, never a random one. A fraud model that
       shines on a shuffled test set is usually memorising last quarter's attacks.
     verdict: confirmed
@@ -121,10 +117,9 @@ claims:
   # -------------------------------------------------------------- features --
   - id: FTR-01
     theme: Features
-    article_claim: >-
+    claim_text: >-
       Features must be built point-in-time. If future data leaks in, offline
       AUC looks great and production disappoints.
-    figure: Fig 4
     verdict: confirmed
     tested_by: 01_churn_batch_pipeline.py
     where: section 2
@@ -142,10 +137,9 @@ claims:
 
   - id: FTR-02
     theme: Features
-    article_claim: >-
+    claim_text: >-
       New users break both models in opposite ways. Churn features need 30 to
       90 days of history; new accounts are the highest-fraud segment.
-    figure: Fig 5a, 5b
     verdict: confirmed
     tested_by: 01_churn_batch_pipeline.py, 02_risk_realtime_pipeline.py
     where: 01 section 3, 02 section 7
@@ -164,10 +158,9 @@ claims:
   # --------------------------------------------------------------- metrics --
   - id: MET-01
     theme: Metrics
-    article_claim: >-
+    claim_text: >-
       At these base rates accuracy means nothing and even ROC-AUC flatters the
       model. Use PR-AUC.
-    figure: Fig 7a, 7b
     verdict: confirmed
     tested_by: 01_churn_batch_pipeline.py, part_a_metrics.ipynb
     where: 01 section 4
@@ -182,7 +175,7 @@ claims:
 
   - id: MET-02
     theme: Metrics
-    article_claim: >-
+    claim_text: >-
       Use precision at k, where k is real capacity: how many accounts the
       retention team can actually call.
     verdict: confirmed
@@ -199,7 +192,7 @@ claims:
 
   - id: MET-03
     theme: Metrics
-    article_claim: >-
+    claim_text: >-
       Calibrate the probabilities. A cost-based threshold only works if a score
       of 0.9 really means 90%.
     verdict: qualified
@@ -222,10 +215,9 @@ claims:
   # ------------------------------------------------------------------ cost --
   - id: CST-01
     theme: Cost
-    article_claim: >-
+    claim_text: >-
       Set the threshold in dollars. Blocking a good customer costs $500 and a
       missed fraud costs $150, so block when p > 0.77. Not 0.5.
-    figure: Fig 8
     verdict: contradicted
     tested_by: 02_risk_realtime_pipeline.py
     where: section 5
@@ -240,7 +232,7 @@ claims:
     evidence:
       - metric: risk_metrics.json#threshold.derived
         expect: {value: 0.769, tol: 0.001}
-        reads: "the cost model gives 0.77, exactly as the article says"
+        reads: "the cost model gives 0.77, exactly as the claim says"
       - metric: risk_metrics.json#threshold.cost_at_derived
         expect: {min: 15000}
         reads: "blocking at 0.77 costs $19,100 over the test window"
@@ -250,7 +242,7 @@ claims:
 
   - id: CST-02
     theme: Cost
-    article_claim: >-
+    claim_text: >-
       A risk false positive is expensive, so the insult rate has to stay tiny.
     verdict: confirmed
     tested_by: 02_risk_realtime_pipeline.py
@@ -263,7 +255,7 @@ claims:
 
   - id: CST-03
     theme: Cost
-    article_claim: >-
+    claim_text: >-
       Four decision bands, not two. The bands catch fraud the block threshold
       must let through to keep the insult rate low.
     verdict: confirmed
@@ -281,10 +273,9 @@ claims:
   # --------------------------------------------------------- feedback loops --
   - id: FBK-01
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       Risk has a selective label problem. When a transaction is blocked, nobody
       learns whether it was fraud, so the model goes blind where it acts.
-    figure: Fig 9a
     verdict: confirmed
     tested_by: 04_feedback_loops.py
     where: part B
@@ -305,7 +296,7 @@ claims:
 
   - id: FBK-02
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       Fix selective labels by letting a small random slice of borderline
       traffic through, and by using review-queue decisions as labels.
     verdict: qualified
@@ -317,7 +308,7 @@ claims:
       two thirds of the damage. Review-queue labels made things worse here, not
       better, because the simulated reviewers are wrong 12% of the time and a
       wrong label in the band the model is least sure about does more harm than
-      a missing one. The article's "carefully" is doing a lot of work.
+      a missing one. "Carefully" is doing a lot of work.
     evidence:
       - metric: "feedback_metrics.json#risk.pr_auc.+ exploration slice (2%, IPW)"
         expect: {value: 0.825, tol: 0.06}
@@ -328,10 +319,9 @@ claims:
 
   - id: FBK-03
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       Churn has the opposite problem. A retention offer that works makes the
       saved customer look like someone who was never going to leave.
-    figure: Fig 9b
     verdict: confirmed
     tested_by: 04_feedback_loops.py
     where: part A
@@ -349,7 +339,7 @@ claims:
 
   - id: FBK-04
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       A holdout group that gets no intervention keeps the labels clean, and is
       the only honest way to know whether the campaigns work at all.
     verdict: confirmed
@@ -366,7 +356,7 @@ claims:
 
   - id: FBK-05
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       A high churn score says who might leave, not who can be convinced to
       stay. The top decile contains lost causes and sleeping dogs.
     verdict: confirmed
@@ -383,7 +373,7 @@ claims:
 
   - id: FBK-06
     theme: Feedback loops
-    article_claim: >-
+    claim_text: >-
       With holdouts in place, the next step is uplift modelling: target the
       people who can actually be persuaded (Ascarza 2018).
     verdict: contradicted
@@ -414,10 +404,9 @@ claims:
   # ---------------------------------------------------------- architecture --
   - id: ARC-01
     theme: Architecture
-    article_claim: >-
+    claim_text: >-
       The model returns a probability and nothing else. A decision layer decides
       what it means, and business rules change without retraining the model.
-    figure: Fig 10a, 10b
     verdict: demonstrated
     tested_by: 03_live_scoring_demo.py
     where: policy swap
@@ -435,10 +424,9 @@ claims:
 
   - id: ARC-02
     theme: Architecture
-    article_claim: >-
+    claim_text: >-
       The full latency budget is 50 to 100 ms, including network, feature
       lookup and inference.
-    figure: Fig 2b
     verdict: confirmed
     tested_by: 03_live_scoring_demo.py
     where: latency
@@ -453,10 +441,9 @@ claims:
 
   - id: ARC-03
     theme: Architecture
-    article_claim: >-
+    claim_text: >-
       Decide the timeout behaviour before launch. Most commerce flows fail
       open; irreversible actions fail closed.
-    figure: Fig 11
     verdict: demonstrated
     tested_by: 03_live_scoring_demo.py
     where: outage
@@ -471,7 +458,7 @@ claims:
 
   - id: ARC-04
     theme: Architecture
-    article_claim: >-
+    claim_text: >-
       Plain rules run next to the model as detectors in their own right:
       velocity limits, blocklists.
     verdict: confirmed
@@ -488,10 +475,9 @@ claims:
 
   - id: ARC-05
     theme: Architecture
-    article_claim: >-
+    claim_text: >-
       Track training with MLflow and promote through a Unity Catalog alias, so
       batch jobs simply load models:/name@champion.
-    figure: Fig 10a
     verdict: demonstrated
     tested_by: 01_churn_batch_pipeline.py, 03_live_scoring_demo.py
     where: 01 section 6
@@ -507,9 +493,8 @@ claims:
   # ------------------------------------------------------------ monitoring --
   - id: MON-01
     theme: Monitoring
-    article_claim: >-
+    claim_text: >-
       Churn drifts over months, so a monthly look at distributions is enough.
-    figure: Fig 12a
     verdict: confirmed
     tested_by: 05_monitoring_two_clocks.py
     where: churn section
@@ -524,10 +509,9 @@ claims:
 
   - id: MON-02
     theme: Monitoring
-    article_claim: >-
+    claim_text: >-
       Fraud goes stale in days. That side needs tight alerts and fast
       retraining, because a sudden drop is usually an adversary.
-    figure: Fig 12b
     verdict: qualified
     tested_by: 05_monitoring_two_clocks.py
     where: risk section
@@ -551,7 +535,7 @@ claims:
 
   - id: MON-03
     theme: Monitoring
-    article_claim: >-
+    claim_text: >-
       Label maturation controls the retraining schedule more than any drift
       chart does.
     verdict: confirmed
@@ -569,7 +553,7 @@ claims:
   # ------------------------------------------------------------- real data --
   - id: DAT-01
     theme: Data
-    article_claim: >-
+    claim_text: >-
       Monthly churn might be 2 to 5% positive; fraud is often 0.1 to 1% of
       transactions.
     verdict: confirmed
@@ -586,7 +570,7 @@ claims:
 
   - id: DAT-02
     theme: Data
-    article_claim: >-
+    claim_text: >-
       The metric story is not an artefact of simulated data.
     verdict: confirmed
     tested_by: 01_churn_batch_pipeline.py
