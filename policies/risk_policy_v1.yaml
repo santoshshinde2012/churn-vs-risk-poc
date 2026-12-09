@@ -26,7 +26,7 @@ bands:
   challenge: 0.30         # step-up MFA
   review: 0.60            # manual review queue
 
-# The latency budget from the article: network, feature lookup and inference.
+# The latency budget: network, feature lookup and inference.
 timeout_ms: 80
 
 # What to do when the model does not answer inside the budget.

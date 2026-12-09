@@ -1,11 +1,11 @@
-# Where the results argue with the article
+# Where the results argue with the claims
 
-Three of the article's claims did not survive contact with the data. The scripts print these
+Three of the claims did not survive contact with the data. The scripts print these
 findings rather than burying them, [the claims ledger](claims.md) records them as
 `contradicted` or `qualified`, and the claims check fails if they stop being true.
 
-This page exists because a companion repo that agrees with its article about everything has
-not been run.
+This page exists because a ledger where every claim is confirmed has
+not really been tested.
 
 | | Claim | Verdict | What actually happens |
 | :-- | :--- | :--- | :--- |

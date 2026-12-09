@@ -2,8 +2,6 @@
 # MAGIC %md
 # MAGIC # Part B — the same two pipelines, on Databricks
 # MAGIC
-# MAGIC Companion to **"Why Your Churn Model Is Not a Risk Model (And Why It Matters)"**.
-# MAGIC
 # MAGIC Every local stand-in in this repo exists because something on the platform does the
 # MAGIC job properly. This notebook is the mapping, and it runs on the
 # MAGIC [Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition).
@@ -278,7 +276,7 @@ network = (
 # MAGIC %md
 # MAGIC ## 6. Label maturation, which sets the retraining schedule
 # MAGIC
-# MAGIC This is the constraint the article says matters more than any drift chart, and it is
+# MAGIC This is the constraint that matters more than any drift chart, and it is
 # MAGIC the one most pipelines get wrong silently. A chargeback lands 30 to 90 days after the
 # MAGIC transaction, so `is_fraud = 0` on a recent row does not mean "legitimate". It means
 # MAGIC "not yet".

@@ -21,7 +21,7 @@ def test_shipped_policies_load_and_validate():
 
 
 def test_block_threshold_is_derived_from_costs_not_typed_in():
-    """The article's arithmetic, and the reason the number is never in the file."""
+    """The arithmetic, and the reason the number is never in the file."""
     policy = load_policy("risk_policy_v1")
     assert policy.block_at == pytest.approx(500 / (500 + 150))
     assert policy.block_at == pytest.approx(0.769, abs=0.001)

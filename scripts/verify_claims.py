@@ -8,7 +8,7 @@ Why this exists
 Documentation that quotes numbers rots, and it rots silently: the code keeps
 running, the prose just stops being true. Nobody notices, because nothing fails.
 
-docs/claims.yaml states every claim the article makes, a verdict, and a pointer
+docs/claims.yaml states every claim, a verdict, and a pointer
 to the exact metric that supports or refutes it. This script resolves every
 pointer against outputs/metrics/*.json. If a seed moves, a threshold changes or
 a generator is retuned, the build fails and names the claim that broke.
@@ -197,15 +197,12 @@ def render(ledger: dict, results: list) -> str:
     add("")
     add("# The claims ledger")
     add("")
-    title = ledger["meta"]["article"]
-    url = ledger["meta"].get("article_url")
-    headline = f"[{title}]({url})" if url else f'"{title}"'
-    add(f"Every substantive claim in **{headline}**, with a verdict and a pointer to the")
+    add("Every substantive claim, with a verdict and a pointer to the")
     add("metric that settles it.")
     add("")
     add("This page is generated from [`claims.yaml`](claims.yaml) by")
     add(f"[`scripts/verify_claims.py`]({REPO}scripts/verify_claims.py), which resolves every")
-    add("pointer against `outputs/metrics/*.json` from a real run. CI fails if any of them")
+    add("pointer against `outputs/metrics/*.json` from a real run. The claims check fails if any of them")
     add("stops holding, so a claim here cannot quietly become untrue.")
     add("")
     add(f"**{total} claims, {evidence_total} verified measurements.**")
@@ -216,7 +213,7 @@ def render(ledger: dict, results: list) -> str:
         add(f"| {icon} | **{label}** | {counts[key]} | {meaning} |")
     add("")
     add("The three claims that are not confirmed are the reason this ledger exists. A")
-    add("companion repo that agrees with its article about everything has not been run.")
+    add("ledger where every claim is confirmed has not really been tested.")
     add("")
 
     add("## At a glance")
@@ -226,7 +223,7 @@ def render(ledger: dict, results: list) -> str:
     for row in results:
         claim = row["claim"]
         label, icon, _ = VERDICTS[claim["verdict"]]
-        summary = " ".join(claim["article_claim"].split())
+        summary = " ".join(claim["claim_text"].split())
         if len(summary) > 92:
             summary = summary[:89].rstrip() + "..."
         scripts = ", ".join(f"`{s.strip()}`" for s in str(claim["tested_by"]).split(","))
@@ -244,7 +241,7 @@ def render(ledger: dict, results: list) -> str:
         add(f"**{icon} {label}** &nbsp;·&nbsp; {claim['theme']}"
             + (f" &nbsp;·&nbsp; {claim['figure']}" if claim.get("figure") else ""))
         add("")
-        add("> " + " ".join(claim["article_claim"].split()))
+        add("> " + " ".join(claim["claim_text"].split()))
         add("")
         if claim.get("caveat"):
             add(f"**Why {label.lower()}.** " + " ".join(claim["caveat"].split()))

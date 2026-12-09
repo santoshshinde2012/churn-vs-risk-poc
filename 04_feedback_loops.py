@@ -1,6 +1,6 @@
 """Both models change their own training data.
 
-This is the part of the article with no code anywhere else in this repo, and
+This is the part with no code anywhere else in this repo, and
 almost none anywhere else at all. Both systems act on their predictions, and
 both damage the data they would retrain on. They damage it in opposite
 directions, which is why the fixes are different.

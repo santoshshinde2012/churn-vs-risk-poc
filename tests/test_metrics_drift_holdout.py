@@ -25,7 +25,7 @@ def test_precision_at_k_clamps_to_the_population():
     assert mx.precision_at_k(y, np.array([0.9, 0.1, 0.1]), 99) == pytest.approx(1 / 3)
 
 
-def test_cost_threshold_matches_the_article():
+def test_cost_threshold_matches_the_stated_arithmetic():
     assert mx.cost_threshold(500, 150) == pytest.approx(0.769, abs=0.001)
     assert mx.cost_threshold(1, 1) == 0.5           # symmetric costs give the default
 

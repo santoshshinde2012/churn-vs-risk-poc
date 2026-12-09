@@ -3,7 +3,7 @@
 
 # The claims ledger
 
-Every substantive claim in **[Why Your Churn Model Is Not a Risk Model (And Why It Matters)](https://medium.com/ai-that-ships/why-your-churn-model-is-not-a-risk-model-and-why-it-matters-963e1f9bd2e9)**, with a verdict and a pointer to the
+Every substantive claim, with a verdict and a pointer to the
 metric that settles it.
 
 This page is generated from [`claims.yaml`](claims.yaml) by
@@ -21,7 +21,7 @@ stops holding, so a claim here cannot quietly become untrue.
 | 🔵 | **Demonstrated** | 3 | An engineering practice shown working. |
 
 The three claims that are not confirmed are the reason this ledger exists. A
-companion repo that agrees with its article about everything has not been run.
+ledger where every claim is confirmed has not really been tested.
 
 ## At a glance
 
@@ -60,7 +60,7 @@ companion repo that agrees with its article about everything has not been run.
 
 ### LBL-01
 
-**🟢 Confirmed** &nbsp;·&nbsp; Labels &nbsp;·&nbsp; Fig 1a
+**🟢 Confirmed** &nbsp;·&nbsp; Labels
 
 > The churn label is a window you choose, not a fact. Too short and people on holiday get labelled as churned.
 
@@ -73,7 +73,7 @@ Runs in `01_churn_batch_pipeline.py`, section 1. Written up in [docs/pipelines.m
 
 ### LBL-02
 
-**🟢 Confirmed** &nbsp;·&nbsp; Labels &nbsp;·&nbsp; Fig 1b
+**🟢 Confirmed** &nbsp;·&nbsp; Labels
 
 > Chargebacks land 30 to 90 days after the transaction, so the newest data has no labels yet. This is label maturation.
 
@@ -114,7 +114,7 @@ Runs in `02_risk_realtime_pipeline.py`, section 3. Written up in [docs/pipelines
 
 ### FTR-01
 
-**🟢 Confirmed** &nbsp;·&nbsp; Features &nbsp;·&nbsp; Fig 4
+**🟢 Confirmed** &nbsp;·&nbsp; Features
 
 > Features must be built point-in-time. If future data leaks in, offline AUC looks great and production disappoints.
 
@@ -128,7 +128,7 @@ Runs in `01_churn_batch_pipeline.py`, section 2. Written up in [docs/pipelines.m
 
 ### FTR-02
 
-**🟢 Confirmed** &nbsp;·&nbsp; Features &nbsp;·&nbsp; Fig 5a, 5b
+**🟢 Confirmed** &nbsp;·&nbsp; Features
 
 > New users break both models in opposite ways. Churn features need 30 to 90 days of history; new accounts are the highest-fraud segment.
 
@@ -142,7 +142,7 @@ Runs in `01_churn_batch_pipeline.py`, `02_risk_realtime_pipeline.py`, 01 section
 
 ### MET-01
 
-**🟢 Confirmed** &nbsp;·&nbsp; Metrics &nbsp;·&nbsp; Fig 7a, 7b
+**🟢 Confirmed** &nbsp;·&nbsp; Metrics
 
 > At these base rates accuracy means nothing and even ROC-AUC flatters the model. Use PR-AUC.
 
@@ -183,7 +183,7 @@ Runs in `02_risk_realtime_pipeline.py`, section 5. Written up in [docs/findings.
 
 ### CST-01
 
-**🔴 Contradicted** &nbsp;·&nbsp; Cost &nbsp;·&nbsp; Fig 8
+**🔴 Contradicted** &nbsp;·&nbsp; Cost
 
 > Set the threshold in dollars. Blocking a good customer costs $500 and a missed fraud costs $150, so block when p > 0.77. Not 0.5.
 
@@ -191,7 +191,7 @@ Runs in `02_risk_realtime_pipeline.py`, section 5. Written up in [docs/findings.
 
 | Measurement | Value | |
 | :--- | :--- | :-- |
-| the cost model gives 0.77, exactly as the article says | `0.769231 vs 0.769 +/- 0.001` | ✅ |
+| the cost model gives 0.77, exactly as the claim says | `0.769231 vs 0.769 +/- 0.001` | ✅ |
 | blocking at 0.77 costs $19,100 over the test window | `19100 >= 15000` | ✅ |
 | blocking at the 0.5 default costs $14,950, which is less | `14950 <= 20000` | ✅ |
 
@@ -224,7 +224,7 @@ Runs in `02_risk_realtime_pipeline.py`, section 6. Written up in [docs/pipelines
 
 ### FBK-01
 
-**🟢 Confirmed** &nbsp;·&nbsp; Feedback loops &nbsp;·&nbsp; Fig 9a
+**🟢 Confirmed** &nbsp;·&nbsp; Feedback loops
 
 > Risk has a selective label problem. When a transaction is blocked, nobody learns whether it was fraud, so the model goes blind where it acts.
 
@@ -243,7 +243,7 @@ Runs in `04_feedback_loops.py`, part B. Written up in [docs/pipelines.md](pipeli
 
 > Fix selective labels by letting a small random slice of borderline traffic through, and by using review-queue decisions as labels.
 
-**Why qualified.** The exploration slice works and is cheap: 2% of blocked traffic recovers two thirds of the damage. Review-queue labels made things worse here, not better, because the simulated reviewers are wrong 12% of the time and a wrong label in the band the model is least sure about does more harm than a missing one. The article's "carefully" is doing a lot of work.
+**Why qualified.** The exploration slice works and is cheap: 2% of blocked traffic recovers two thirds of the damage. Review-queue labels made things worse here, not better, because the simulated reviewers are wrong 12% of the time and a wrong label in the band the model is least sure about does more harm than a missing one. "Carefully" is doing a lot of work.
 
 | Measurement | Value | |
 | :--- | :--- | :-- |
@@ -254,7 +254,7 @@ Runs in `04_feedback_loops.py`, part B. Written up in [docs/pipelines.md](pipeli
 
 ### FBK-03
 
-**🟢 Confirmed** &nbsp;·&nbsp; Feedback loops &nbsp;·&nbsp; Fig 9b
+**🟢 Confirmed** &nbsp;·&nbsp; Feedback loops
 
 > Churn has the opposite problem. A retention offer that works makes the saved customer look like someone who was never going to leave.
 
@@ -311,7 +311,7 @@ Runs in `04_feedback_loops.py`, section A3. Written up in [docs/findings.md](fin
 
 ### ARC-01
 
-**🔵 Demonstrated** &nbsp;·&nbsp; Architecture &nbsp;·&nbsp; Fig 10a, 10b
+**🔵 Demonstrated** &nbsp;·&nbsp; Architecture
 
 > The model returns a probability and nothing else. A decision layer decides what it means, and business rules change without retraining the model.
 
@@ -325,7 +325,7 @@ Runs in `03_live_scoring_demo.py`, policy swap. Written up in [docs/architecture
 
 ### ARC-02
 
-**🟢 Confirmed** &nbsp;·&nbsp; Architecture &nbsp;·&nbsp; Fig 2b
+**🟢 Confirmed** &nbsp;·&nbsp; Architecture
 
 > The full latency budget is 50 to 100 ms, including network, feature lookup and inference.
 
@@ -338,7 +338,7 @@ Runs in `03_live_scoring_demo.py`, latency. Written up in [docs/pipelines.md](pi
 
 ### ARC-03
 
-**🔵 Demonstrated** &nbsp;·&nbsp; Architecture &nbsp;·&nbsp; Fig 11
+**🔵 Demonstrated** &nbsp;·&nbsp; Architecture
 
 > Decide the timeout behaviour before launch. Most commerce flows fail open; irreversible actions fail closed.
 
@@ -364,7 +364,7 @@ Runs in `02_risk_realtime_pipeline.py`, `03_live_scoring_demo.py`, 02 section 6,
 
 ### ARC-05
 
-**🔵 Demonstrated** &nbsp;·&nbsp; Architecture &nbsp;·&nbsp; Fig 10a
+**🔵 Demonstrated** &nbsp;·&nbsp; Architecture
 
 > Track training with MLflow and promote through a Unity Catalog alias, so batch jobs simply load models:/name@champion.
 
@@ -377,7 +377,7 @@ Runs in `01_churn_batch_pipeline.py`, `03_live_scoring_demo.py`, 01 section 6. W
 
 ### MON-01
 
-**🟢 Confirmed** &nbsp;·&nbsp; Monitoring &nbsp;·&nbsp; Fig 12a
+**🟢 Confirmed** &nbsp;·&nbsp; Monitoring
 
 > Churn drifts over months, so a monthly look at distributions is enough.
 
@@ -390,7 +390,7 @@ Runs in `05_monitoring_two_clocks.py`, churn section. Written up in [docs/pipeli
 
 ### MON-02
 
-**🟡 Qualified** &nbsp;·&nbsp; Monitoring &nbsp;·&nbsp; Fig 12b
+**🟡 Qualified** &nbsp;·&nbsp; Monitoring
 
 > Fraud goes stale in days. That side needs tight alerts and fast retraining, because a sudden drop is usually an adversary.
 

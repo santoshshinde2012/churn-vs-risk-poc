@@ -1,6 +1,6 @@
 """Risk: the fast path (real time).
 
-The article's claim is that the risk side is a different job, and the thing
+The claim is that the risk side is a different job, and the thing
 that makes it different is not the algorithm. It is that the labels arrive
 months late, the adversary changes tactics in days, and a false positive costs
 more than the fraud it prevented.
