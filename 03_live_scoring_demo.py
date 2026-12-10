@@ -23,110 +23,36 @@ Run 02 first, then: python 03_live_scoring_demo.py
 from __future__ import annotations
 
 import json
-import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import joblib
 import numpy as np
 import pandas as pd
-import requests
 
 from churnrisk import registry, viz
 from churnrisk.config import METRICS, MODELS, PLOTS, SEED, TABLES, ensure_dirs
 from churnrisk.inference_log import InferenceLog, decision_mix
 from churnrisk.policy import load_policy
 from churnrisk.rules import RuleEngine
+from churnrisk.serving import DecisionClient, ScoringEndpoint, load_serving_model
 
-PORT = 8091
 MODEL_NAME = "ml.risk.scorer"
 FEATURE_LOOKUP_MS = 3.0        # the online feature store round trip, simulated
 
-ensure_dirs()
-policy = load_policy("risk_policy_v1")
-
-bundle = joblib.load(MODELS / "risk_model.joblib")
-FEATURES = bundle["features"]
-BLOCKED_DEVICES = bundle["blocked_devices"]
-
-# Load the model the way a serving endpoint would: by alias, not by file path.
-# A promotion in the registry changes what serves, with no code change here.
-try:
-    MODEL = registry.load(MODEL_NAME)
-    SOURCE = f"models:/{MODEL_NAME}@champion"
-except Exception as error:                     # registry wiped or never populated
-    MODEL = bundle["model"]
-    SOURCE = f"{MODELS.name}/risk_model.joblib (registry unavailable: {type(error).__name__})"
-
-engine = RuleEngine(policy, BLOCKED_DEVICES)
-OUTAGE = {"on": False}
-
-
-class ScoreHandler(BaseHTTPRequestHandler):
-    """Stands in for a Mosaic AI Model Serving endpoint."""
-
-    def do_POST(self):
-        if OUTAGE["on"]:
-            time.sleep(1.0)                    # hangs rather than erroring: the worse case
-        try:
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            time.sleep(FEATURE_LOOKUP_MS / 1000.0)      # online feature store lookup
-            row = pd.DataFrame([body["record"]], columns=FEATURES)
-            probability = float(MODEL.predict_proba(row)[0, 1])
-            payload = json.dumps({"probability": round(probability, 6)}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-        except (BrokenPipeError, ConnectionResetError):
-            pass                               # the client already gave up on us
-
-    def log_message(self, *args):
-        pass
-
-
-def handle_error(self, request, client_address):
-    """The client abandoning a hung request is expected here, not an incident."""
-
-
-ThreadingHTTPServer.handle_error = handle_error
-
-
-def score(record: dict, action_type: str):
-    """One scored decision, with the budget enforced by the caller.
-
-    Returns (action, probability, latency_ms, rules that fired, note).
-    """
-    started = time.perf_counter()
-    try:
-        response = requests.post(
-            f"http://127.0.0.1:{PORT}/score",
-            json={"record": {k: float(record[k]) for k in FEATURES}},
-            timeout=policy.timeout_seconds,     # the budget, not the library default
-        )
-        probability = response.json()["probability"]
-        model_action = policy.decide(probability)
-        note = ""
-    except requests.RequestException:
-        # The model did not answer. The policy decides what that means, and it
-        # is not the same answer for a checkout and for a withdrawal.
-        probability = None
-        model_action, note = policy.fail_action(action_type)
-
-    elapsed_ms = (time.perf_counter() - started) * 1000.0
-
-    # The rules do not need the endpoint. They are the reason an outage
-    # degrades the defence instead of removing it.
-    final_action, hits = engine.apply(model_action, record)
-    if hits and probability is None:
-        note = f"model down; {hits[0].rule} rule fired: {hits[0].detail}"
-    return final_action, probability, elapsed_ms, [hit.rule for hit in hits], note
-
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), ScoreHandler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # Composition root: every dependency is built here and passed in.
+    ensure_dirs()
+    policy = load_policy("risk_policy_v1")
+    bundle = joblib.load(MODELS / "risk_model.joblib")
+    features = bundle["features"]
+    # Load the model the way a serving endpoint would: by alias, not by file path.
+    # A promotion in the registry changes what serves, with no code change here.
+    model, source = load_serving_model(bundle, MODEL_NAME, registry.load,
+                                       f"{MODELS.name}/risk_model.joblib")
+    engine = RuleEngine(policy, bundle["blocked_devices"])
+    endpoint = ScoringEndpoint(model, features, feature_lookup_ms=FEATURE_LOOKUP_MS).start()
+    client = DecisionClient(endpoint.url, policy, engine, features)
     time.sleep(0.4)
 
     live = pd.read_csv(TABLES / "live_sample.csv").reset_index(drop=True)
@@ -141,7 +67,7 @@ def main():
     print("=" * 92)
     print("LIVE SCORING DEMO")
     print("=" * 92)
-    print(f"model:  {SOURCE}")
+    print(f"model:  {source}")
     print(f"policy: {policy.summary()}")
     print(f"budget: {policy.timeout_ms} ms end to end, including the feature lookup")
     print("fail modes: " + ", ".join(f"{k}={v}" for k, v in policy.fail_modes.items()))
@@ -154,14 +80,16 @@ def main():
     rows = []
     for i, row in live.iterrows():
         if i == outage_at:
-            OUTAGE["on"] = True
+            endpoint.begin_outage()
             print("-" * 92)
             print("... the scoring endpoint stops answering here (simulated outage) ...")
             print("-" * 92)
 
         record = row.to_dict()
         action_type = action_types[i]
-        action, probability, elapsed_ms, hits, note = score(record, action_type)
+        decision = client.score(record, action_type)
+        action, probability, elapsed_ms = decision.action, decision.probability, decision.latency_ms
+        hits, note = decision.rules, decision.note
 
         truth = "FRAUD" if row["is_fraud"] == 1 else "legit"
         shown = f"{probability:.3f}" if probability is not None else "--"
@@ -174,10 +102,10 @@ def main():
                    outcome=int(row["is_fraud"]), outcome_available=True)
         rows.append({"i": i, "action_type": action_type, "action": action,
                      "probability": probability, "latency_ms": elapsed_ms,
-                     "is_fraud": int(row["is_fraud"]), "outage": OUTAGE["on"],
+                     "is_fraud": int(row["is_fraud"]), "outage": endpoint.outage,
                      "rules": ",".join(hits)})
 
-    server.shutdown()
+    endpoint.stop()
     frame = pd.DataFrame(rows)
 
     # ------------------------------------------------------------ latency --
@@ -250,8 +178,8 @@ def main():
 
     # ------------------------------------------------------------- plot ----
     fig, ax = viz.new_axes(width=8.4)
-    colours = [viz.ORANGE if outage else viz.BLUE for outage in frame["outage"]]
-    ax.bar(frame["i"] + 1, frame["latency_ms"], color=colours, width=0.7)
+    colors = [viz.ORANGE if outage else viz.BLUE for outage in frame["outage"]]
+    ax.bar(frame["i"] + 1, frame["latency_ms"], color=colors, width=0.7)
     ax.axhline(policy.timeout_ms, color=viz.INK, linewidth=1.5, linestyle="--")
     ax.text(len(frame), policy.timeout_ms + 2, f" budget {policy.timeout_ms} ms",
             ha="right", color=viz.INK, fontsize=8)
@@ -259,7 +187,7 @@ def main():
                "request", "latency (ms)", PLOTS / "risk_latency.png")
 
     summary = {
-        "model_source": SOURCE,
+        "model_source": source,
         "policy_version": policy.version,
         "budget_ms": policy.timeout_ms,
         "latency_healthy": {"p50": float(healthy.quantile(0.5)),

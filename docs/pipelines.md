@@ -1,6 +1,6 @@
 # The pipelines, end to end
 
-Five scripts. Run them in order the first time — 03, 04 and 05 read artifacts that 01 and
+Five scripts. Run them in order the first time: 03, 04 and 05 read artifacts that 01 and
 02 write. Every number on this page comes from `outputs/metrics/*.json` and is enforced by
 [the claims ledger](claims.md).
 
@@ -23,7 +23,7 @@ Five scripts. Run them in order the first time — 03, 04 and 05 read artifacts 
 ```
 
 20,000 simulated SaaS accounts over 240 days. The simulation exists because the IBM Telco
-dataset — which the first version of this POC used — is a **snapshot with no time axis**,
+dataset, which the first version of this POC used, is a **snapshot with no time axis**,
 and four of the churn claims need to know when things happened. Telco is still in
 the pipeline, at the end, as a real-data check that the metric story holds on data nobody
 made up: PR-AUC 0.648 against a 0.265 base rate, precision@200 of 76%.
@@ -45,7 +45,7 @@ Not a fact about the world. The same book, four windows:
 
 ![Churn label windows](images/churn_label_window.png)
 
-A 7-day window is more than half wrong — those are people on holiday, not people leaving. A
+A 7-day window is more than half wrong: those are people on holiday, not people leaving. A
 60-day window is clean and confirms two months after the account went quiet, which is far
 too late to call anyone. The pipeline uses 30. It is a trade, not a truth, and the trade is
 worth making explicitly rather than by default.
@@ -72,7 +72,7 @@ In this repo the guarantee is structural rather than trusted: every array slice 
 leak even by accident. `tests/test_point_in_time.py` re-runs the build on a truncated
 history and asserts every shared row is identical. On Databricks the same guarantee comes
 from declaring the feature table a time series and letting `create_training_set` do the
-as-of join — see [`part_b_databricks.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/part_b_databricks.py).
+as-of join: see [`part_b_databricks.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/part_b_databricks.py).
 
 ### Cold start
 
@@ -111,12 +111,12 @@ Scores the day-200 book out of sample, assigns a 15% holdout by hashing the acco
 writes a 200-name call list, registers the model, takes the `@champion` alias, and logs all
 16,730 scored rows to the inference log.
 
-The holdout is excluded on purpose and it hurts on purpose — those are real churners nobody
+The holdout is excluded on purpose and it hurts on purpose: those are real churners nobody
 will call. [Script 04](#04-feedback-loops) spends it.
 
 One line worth pausing on: **2,527 accounts clear the cost-derived contact threshold and the
 team can make 200 calls.** Losing a customer costs so much more than a phone call that the
-economics say contact almost everyone, so capacity — not the threshold — is the binding
+economics say contact almost everyone, so capacity, not the threshold, is the binding
 constraint. That is why the churn side reports precision at *k* rather than a confusion
 matrix at 0.5.
 
@@ -153,20 +153,20 @@ have a chargeback on file. the other 461 read as legitimate right now.
 
 ![Label maturation](images/risk_label_maturation.png)
 
-`is_fraud = 0` on a recent row does not mean "legitimate". It means "not yet" — and that is
+`is_fraud = 0` on a recent row does not mean "legitimate". It means "not yet", and that is
 not a missing value a pipeline can notice, it is a wrong one it will happily train on. Three
 training sets, all scored on the drift week against what really happened:
 
 | | PR-AUC | |
 | :--- | ---: | :--- |
-| **A** — matured labels only, everything to day 150 | 0.855 | the model you could actually build today |
-| **B** — all rows to day 200, labels as they look today | 0.885 | what happens when nobody thinks about it |
-| **C** — all rows to day 200, labels from the future | 0.909 | impossible |
+| **A**: matured labels only, everything to day 150 | 0.855 | the model you could actually build today |
+| **B**: all rows to day 200, labels as they look today | 0.885 | what happens when nobody thinks about it |
+| **C**: all rows to day 200, labels from the future | 0.909 | impossible |
 
 ![What the missing labels cost](images/risk_label_maturation_cost.png)
 
-**B minus C is the cost of the missing labels alone** — same rows, same recipe, same volume.
-The only difference is that B trained on 103 frauds labelled legitimate because their
+**B minus C is the cost of the missing labels alone**: same rows, same recipe, same volume.
+The only difference is that B trained on 103 frauds labeled legitimate because their
 chargebacks had not arrived.
 
 **A minus C is the cost of being stale.** A is the honest choice and it is still 90 days
@@ -184,8 +184,8 @@ Both models scored on the same 21,034 held-out drift-week rows:
 ![Three views of reality](images/risk_validation_gap.png)
 
 The shuffled model looks 0.11 better and has learned nothing extra. Its training set
-contained 60% of the card-testing bursts, so it is being asked to recognise the second half
-of an attack whose first half it memorised — and there is no version of production in which
+contained 60% of the card-testing bursts, so it is being asked to recognize the second half
+of an attack whose first half it memorized, and there is no version of production in which
 that data was available.
 
 ### The threshold is in dollars
@@ -212,8 +212,8 @@ threshold is arithmetic on these probabilities:
 
 ### Bands, and the rules beside them
 
-The insult rate at the block threshold is **0.006%** — four legitimate transactions in
-62,000 — which is the number the whole insult-rate argument depends on. The bands
+The insult rate at the block threshold is **0.006%**, four legitimate transactions in
+62,000, which is the number the whole insult-rate argument depends on. The bands
 underneath exist because the block threshold has to stay that high, which leaves real fraud
 below it that still needs handling.
 
@@ -233,7 +233,7 @@ scoring does not. [Script 03](#03-serving-with-an-outage) runs that second case.
 Transactions from accounts under 30 days old are 3.6% of the window and carry a **nearly
 16x** higher fraud rate (7.02% versus 0.44%). On the churn side a new account is merely
 unknown. Here it is the highest-risk segment there is, and the one with the least history to
-score on — so the compensating controls in the policy do the work: an amount ceiling, device
+score on, so the compensating controls in the policy do the work: an amount ceiling, device
 and network signals, stricter defaults, until the account has a past worth reading.
 
 ---
@@ -263,9 +263,9 @@ hard timeout read from the policy file.
 
 ![Latency against the budget](images/risk_latency.png)
 
-- **Healthy** — p50 8.1 ms, p95 18.2 ms, against an 80 ms budget that includes a simulated
+- **Healthy**: p50 8.1 ms, p95 18.2 ms, against an 80 ms budget that includes a simulated
   online-feature-store lookup.
-- **Outage** — every call gives up at the budget. The timeout is the point: without one the
+- **Outage**: every call gives up at the budget. The timeout is the point: without one the
   library waits as long as the endpoint wants, and a scoring outage becomes a checkout
   outage.
 - **Checkout and login fail open**, allowed and flagged for asynchronous review. **Three
@@ -304,7 +304,7 @@ overnight, the first question is which of the two things changed, and the log an
 ```
 
 The part almost nobody talks about. Both systems act on their
-own predictions and both damage the data they would retrain on — in opposite directions,
+own predictions and both damage the data they would retrain on: in opposite directions,
 which is why the two fixes have nothing in common.
 
 ![Both feedback loops](images/feedback-loops.svg)
@@ -316,7 +316,7 @@ never completed, so **no chargeback can ever arrive against them and no label wi
 exist**. Only 114 of the window's 356 frauds (32%) remain visible to the next retrain, and
 they are missing precisely where the model is most confident.
 
-This is the selective labels problem — the same structure Lakkaraju et al. documented in
+This is the selective labels problem: the same structure Lakkaraju et al. documented in
 bail decisions, where the outcome is only observed for the defendants the judge releases.
 
 ![Selective labels](images/risk_selective_labels.png)
@@ -328,7 +328,7 @@ bail decisions, where the outcome is only observed for the defendants the judge 
 | + review-queue labels | 0.806 | **worse** than exploration alone |
 | oracle: every outcome observed | 0.904 | impossible |
 
-Two percent of blocked traffic — a small, deliberate, budgeted amount of fraud let through —
+Two percent of blocked traffic, a small, deliberate, budgeted amount of fraud let through,
 buys back two thirds of a quarter of a PR-AUC point. The third row is worth reading twice:
 the simulated reviewers are wrong 12% of the time, and **a wrong label in the band the model
 is least sure about does more damage than a missing one.** "Carefully" is
@@ -336,7 +336,7 @@ doing a lot of work.
 
 One thing an exploration slice is *not*: a shadow challenger. A challenger in shadow mode
 scores everything and decides nothing, which makes it a good way to compare two models on
-the same traffic and no help at all here — it inherits the champion's censored labels,
+the same traffic and no help at all here: it inherits the champion's censored labels,
 because the champion is still the one deciding what completes.
 
 ### Churn: the intervention erases the label
@@ -352,13 +352,13 @@ incremental retention: +6.71% +/- 2.24% (significant at 95%)
 ```
 
 That number does not exist without the holdout. The campaign's own reporting would say the
-called accounts churned less than the book average — true, and meaningless, because they
+called accounts churned less than the book average: true, and meaningless, because they
 were picked for being different.
 
 Then the loop closes. The 96 saved accounts appear in the next training set as "did not
 churn", so the model is punished for the prediction that caused the save. One round costs
 0.012 PR-AUC, rates persuadable accounts 15.3% lower, and drops 8 saveable churners out of
-tomorrow's top 200. Small, directional, and nothing on a dashboard fires — which is the
+tomorrow's top 200. Small, directional, and nothing on a dashboard fires, which is the
 dangerous combination.
 
 ### Who can actually be talked out of it
@@ -366,7 +366,7 @@ dangerous combination.
 ![Uplift](images/churn_uplift.png)
 
 40% of the top risk decile cannot be saved, and 6% are people a call would push out the
-door. That is not a modelling failure; it is how churn works. An account's reachability
+door. That is not a modeling failure; it is how churn works. An account's reachability
 decays as its decline progresses, so by the time a churn model is *confident* about someone,
 the call that would have worked was six weeks ago.
 
@@ -388,7 +388,7 @@ Same statistics on both sides, wired to different cadences and different thresho
 ### Risk, daily
 
 The card-testing wave is 0.72% of traffic. Population PSI **never fires**, across all 55
-monitored days — and that is not a bug in the monitor. A statistic computed over the whole
+monitored days, and that is not a bug in the monitor. A statistic computed over the whole
 population cannot see a change that small, and lowering the threshold until it does would
 page someone every week for reasons that are never attacks.
 

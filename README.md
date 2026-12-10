@@ -2,7 +2,7 @@
 
 # Churn vs Risk
 
-**Two production ML pipelines, built end to end — and every claim about them checked.**
+**Two production ML pipelines, built end to end, and every claim about them checked.**
 
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.13-2a78d6)](https://www.python.org/)
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-1baf7a)](LICENSE)
@@ -41,7 +41,7 @@ access, no personal data.
 ![The two paths](docs/images/two-paths.svg)
 
 Both pipelines on one logarithmic time axis. Risk has to decide in **80 ms** and does not
-find out whether it was right for **90 days** — a gap of eight orders of magnitude, spanning
+find out whether it was right for **90 days**: a gap of eight orders of magnitude, spanning
 almost the whole chart. Churn decides overnight and knows a month later.
 
 That gap is the whole argument. It is why one side needs rules, an exploration budget and an
@@ -68,14 +68,14 @@ to the exact metric that settles it.
 ```
 
 `scripts/verify_claims.py` resolves all **67 measurements** against a real run, on every
-commit. A claim in these docs cannot quietly become untrue — if a seed moves or a threshold
+commit. A claim in these docs cannot quietly become untrue: if a seed moves or a threshold
 changes, the claims check fails and names the claim that broke.
 
 | | Verdict | Count | Meaning |
 | :-- | :--- | ---: | :--- |
 | 🟢 | Confirmed | 20 | The run supports the claim as stated |
 | 🟡 | Qualified | 3 | Supported, with a caveat that changes what you do |
-| 🔴 | Contradicted | 2 | The run does not support it — see [findings](docs/findings.md) |
+| 🔴 | Contradicted | 2 | The run does not support it: see [findings](docs/findings.md) |
 | 🔵 | Demonstrated | 3 | An engineering practice shown working |
 
 **[Read the full ledger →](docs/claims.md)**
@@ -95,12 +95,12 @@ changes, the claims check fails and names the claim that broke.
 <tr><td>Never validate on a shuffled split</td>
 <td>Same held-out rows: shuffled <b>0.988</b>, time-split <b>0.877</b>.</td></tr>
 <tr><td>The threshold is in dollars, not 0.5</td>
-<td>🔴 0.77 from the costs — <b>and it loses to 0.5 on measured costs.</b></td></tr>
+<td>🔴 0.77 from the costs: <b>and it loses to 0.5 on measured costs.</b></td></tr>
 <tr><td>Blocking destroys your next training set</td>
 <td><b>68%</b> of the window's fraud labels erased. A 2% exploration slice recovers most of it.</td></tr>
 <tr><td>Retention calls erase labels too</td>
 <td>96 saved accounts return as negatives; the next model rates them <b>15% lower</b>.</td></tr>
-<tr><td>Uplift modelling is the next step</td>
+<tr><td>Uplift modeling is the next step</td>
 <td>🔴 As a <b>ranker</b> it loses to the risk score. As a <b>screen</b> it wins by 14%.</td></tr>
 <tr><td>Fraud monitors on a fast clock</td>
 <td>🟡 Population PSI never fires. The flag rate catches it in <b>3 days</b>, 87 days before the labels.</td></tr>
@@ -113,8 +113,8 @@ changes, the claims check fails and names the claim that broke.
 ![The risk timeline](docs/images/risk-timeline.svg)
 
 The model can only be trained on data old enough to have chargebacks. The attacker does not
-wait for them. Everything else on that side — rules beside the model, an exploration slice,
-a label-free alarm — falls out of that 87-day gap.
+wait for them. Everything else on that side, rules beside the model, an exploration slice,
+a label-free alarm, falls out of that 87-day gap.
 
 ---
 
@@ -136,10 +136,10 @@ Almost nobody talks about this part;
 | **Part A notebook** | Plain Jupyter, plain sklearn, no repo imports. Ships with its outputs |
 | **Part B notebook** | The same two pipelines on Databricks, Free-Edition runnable |
 | **`churnrisk/`** | Metrics, drift, policy, rules, registry, inference log, data generators |
-| **`policies/*.yaml`** | The decision layer — versioned, and outside the model |
-| **49 tests** | Guarding leakage, holdout stability and policy validation |
+| **`policies/*.yaml`** | The decision layer: versioned, and outside the model |
+| **55 tests** | Guarding leakage, holdout stability and policy validation |
 | **Claims ledger** | 28 claims, 67 measurements, verified on every local run |
-| **HTML dashboard** | `outputs/dashboard.html` — self-contained, shareable, regenerated each run |
+| **HTML dashboard** | `outputs/dashboard.html`: self-contained, shareable, regenerated each run |
 
 **[Full walkthrough with every figure →](docs/pipelines.md)**
 
@@ -156,14 +156,14 @@ Almost nobody talks about this part;
 | [Claims ledger](docs/claims.md) | The traceability matrix, generated and verified |
 | [Sample run](docs/sample_run.txt) | The complete console output of a real run, committed |
 
-A searchable site is available via `mkdocs serve` — see [`mkdocs.yml`](mkdocs.yml). The
+A searchable site is available via `mkdocs serve`: see [`mkdocs.yml`](mkdocs.yml). The
 Markdown under `docs/` is the source of truth and renders correctly on GitHub without it.
 
 ---
 
 ## Contributing
 
-Issues and pull requests are welcome — especially
+Issues and pull requests are welcome, especially
 [challenges to a finding](.github/ISSUE_TEMPLATE/finding_challenge.yml). Three of the
 claims are contradicted or qualified by this code, and any of them could be wrong
 in turn.

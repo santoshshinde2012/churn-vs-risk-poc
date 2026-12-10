@@ -48,7 +48,7 @@ SUMMARY
 ```
 
 The complete console output of a real run is committed at
-[`sample_run.txt`](sample_run.txt) — read that if you want the whole thing without running
+[`sample_run.txt`](sample_run.txt): read that if you want the whole thing without running
 anything.
 
 ### Running pieces
@@ -61,7 +61,7 @@ make test                            # just the test suite
 make clean                           # delete every generated artifact
 ```
 
-Run them in order the first time — 03, 04 and 05 read artifacts that 01 and 02 write.
+Run them in order the first time: 03, 04 and 05 read artifacts that 01 and 02 write.
 
 `run_all.py` clears `outputs/` first, because the MLflow registry and the inference log are
 both append-only and a dirty directory makes a run non-reproducible. `--keep` is there for
@@ -71,7 +71,7 @@ when you want to watch the promotion guard refuse a worse candidate.
 
 ```
 outputs/
-  metrics/     one JSON per pipeline — every number in the docs comes from these
+  metrics/     one JSON per pipeline; every number in the docs comes from these
   plots/       every figure
   tables/      scores, the call list, drift history, the live sample
   inference/   the request log, with model and policy version on every row
@@ -84,7 +84,7 @@ outputs/
 are committed copies under [`docs/images/`](https://github.com/santoshshinde2012/churn-vs-risk-poc/tree/main/docs/images).
 
 Open `outputs/dashboard.html` in a browser for a single page containing every headline
-number and figure from your run — it embeds its own assets, so it can be shared on its own.
+number and figure from your run: it embeds its own assets, so it can be shared on its own.
 
 ## The notebook
 
@@ -149,19 +149,19 @@ noisier.
 
 ## Extending it
 
-Start in [`churnrisk/config.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/churnrisk/config.py) — every constant worth changing is
+Start in [`churnrisk/config.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/churnrisk/config.py): every constant worth changing is
 there, in one place.
 
 | Want to try | Change |
 | :--- | :--- |
 | A different label window | `CHURN_LABEL_WINDOW`; section 1 of script 01 shows what it costs |
 | Faster or slower chargebacks | `RISK_MATURATION_DAYS`, and the delay distribution in `risk_data.generate_stream` |
-| Different costs, bands or fail modes | [`policies/*.yaml`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/policies) — no code change, and script 03 replays both versions side by side |
+| Different costs, bands or fail modes | [`policies/*.yaml`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/policies): no code change, and script 03 replays both versions side by side |
 | A new rule | [`churnrisk/rules.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/churnrisk/rules.py): add a `_check` method and a block in the policy YAML |
 | A bigger or smaller exploration slice | `EXPLORE` in `04_feedback_loops.py` |
 | A different alarm | `WINDOW_DAYS`, `BASELINE_DAYS`, `Z_ALERT` in `05_monitoring_two_clocks.py` |
 | Your own data | Replace the generators. Everything downstream depends only on the column contracts in `churn_data.FEATURES` and `risk_data.FEATURES` |
 
 If you change something that moves a headline number, update
-[`docs/claims.yaml`](claims.yaml) in the same commit — `verify_claims.py` will tell you
+[`docs/claims.yaml`](claims.yaml) in the same commit: `verify_claims.py` will tell you
 exactly which claims you moved.
