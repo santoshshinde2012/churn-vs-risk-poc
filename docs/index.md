@@ -1,6 +1,6 @@
 # Churn vs Risk
 
-**Two production ML pipelines, built end to end — and every claim about them checked.**
+**Two production ML pipelines, built end to end, and every claim about them checked.**
 
 Churn prediction and fraud prediction are different jobs that need
 different pipelines. This project builds both and **checks** the claims instead of restating

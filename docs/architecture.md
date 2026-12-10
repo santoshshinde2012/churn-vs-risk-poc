@@ -53,7 +53,7 @@ def act_threshold(self) -> float:
 
 So a cost change moves the threshold automatically, and the number in the config can never
 drift from the arithmetic. The first version of this POC pickled the bands *inside the model
-artifact*, which meant a threshold change shipped a model — exactly the coupling the
+artifact*, which meant a threshold change shipped a model: exactly the coupling the
 separation is supposed to prevent.
 
 [Script 03](pipelines.md#the-policy-swaps-the-model-does-not) replays 279,030 stored scores
@@ -73,7 +73,7 @@ Two supporting details:
 
 The two sides decide differently, so the loader models both:
 
-| Kind | Used by | Behaviour |
+| Kind | Used by | Behavior |
 | :--- | :--- | :--- |
 | `blocking` | risk | Above the cost-derived threshold the action is refused. Bands underneath hand off to cheaper interventions. |
 | `tiered` | churn | Nothing is ever refused. Higher scores buy a more expensive contact, and capacity binds long before the threshold does. |
@@ -82,8 +82,8 @@ The two sides decide differently, so the loader models both:
 
 ## Rules beside the model
 
-Plain detectors — velocity limits, a device blocklist, a new-account amount ceiling, a
-shared-device count — run alongside the model and **can only escalate**. A rule that
+Plain detectors, velocity limits, a device blocklist, a new-account amount ceiling, a
+shared-device count, run alongside the model and **can only escalate**. A rule that
 misfires costs friction; it can never wave a high-scoring event through.
 
 ```python
@@ -102,7 +102,7 @@ They exist for two reasons the measurements support:
    simulated outage in [script 03](pipelines.md#03-serving-with-an-outage), a rule caught a
    fraudulent request with no model in the loop at all.
 
-### The blocklist is devices only — and only *some* devices
+### The blocklist is devices only, and only *some* devices
 
 This is one line of configuration that moves the insult rate by two orders of magnitude, so
 it is worth stating why.
@@ -125,12 +125,12 @@ look **better**. Nothing about a leak announces itself.
 
 Two mechanisms, one guarantee:
 
-- **Risk** — a single pass over the sorted stream that reads features out of state
+- **Risk**: a single pass over the sorted stream that reads features out of state
   containing only rows `0..i-1`, and updates that state only *after* row `i` has been
   scored. That is the same guarantee an online feature store gives at serving time, which is
   the whole reason to build training features this way rather than with a group-by over the
   finished table.
-- **Churn** — array slices that stop at the snapshot, so there is no future column available
+- **Churn**: array slices that stop at the snapshot, so there is no future column available
   to leak even by accident.
 
 [`tests/test_point_in_time.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/tests/test_point_in_time.py) re-runs both builds on
@@ -164,7 +164,7 @@ occasionally what you want and never what you want by accident.
 
 | | Size | Job |
 | :--- | :--- | :--- |
-| **Standing holdout** | 15%, permanent | Measure whether the programme works at all. Deliberately small — every account in it is one nobody is allowed to help. |
+| **Standing holdout** | 15%, permanent | Measure whether the program works at all. Deliberately small: every account in it is one nobody is allowed to help. |
 | **Randomised test** | 50/50, three months | Estimate *who* responds. A much harder question, and 15% of an eligible slice cannot answer it. |
 
 That second cost is real and deliberate, and it is the price of a targeting rule. See
@@ -197,7 +197,7 @@ changes what runs tonight without editing the job.
 ## The inference log
 
 Every scored request is written with the model version, the policy version, the action the
-model proposed, the action actually taken, which rules fired, and latency — and, at request
+model proposed, the action actually taken, which rules fired, and latency, and, at request
 time, **no outcome**.
 
 That last part is the point. On the risk side the outcome arrives months later and gets
@@ -228,7 +228,7 @@ The honest limitations, stated once:
 
 - **The generators encode the effects they demonstrate.** Reachability decays with decline,
   so of course targeting-by-reachability wins. What the POC tests is not *whether* these
-  effects exist in the world — that is what Ascarza and Lakkaraju are for — but whether the
+  effects exist in the world, that is what Ascarza and Lakkaraju are for, but whether the
   proposed *methods* recover them from realistic data at realistic sample sizes. Two of them
   do not, which is the interesting part.
 - **Every constant is visible.** They are in [`config.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/churnrisk/config.py) and in the
@@ -252,7 +252,8 @@ stand-in in this repo exists because something on the platform does the job prop
 | `inference_log.py` | inference tables on a serving endpoint |
 | `policies/*.yaml` | a versioned Delta policy table |
 | `drift.py` | Lakehouse Monitoring, plus a flag-rate query |
-| Script 03's HTTP server | Mosaic AI Model Serving, route-optimized |
+| `serving.ScoringEndpoint` (used by script 03) | Mosaic AI Model Serving, route-optimized |
+| `serving.DecisionClient` | the calling application: budget, policy and rules around the endpoint |
 
 Keep the paths separate. Mixing them adds latency to the side that does not need it and
 gives the side that does a jumpy, untrusted score. One governance layer, two pipelines, no

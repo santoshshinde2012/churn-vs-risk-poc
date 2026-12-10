@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Part B — the same two pipelines, on Databricks
+# MAGIC # Part B: the same two pipelines, on Databricks
 # MAGIC
 # MAGIC Every local stand-in in this repo exists because something on the platform does the
 # MAGIC job properly. This notebook is the mapping, and it runs on the
@@ -493,9 +493,9 @@ GROUP BY 1 ORDER BY 1 DESC
 # MAGIC
 # MAGIC One governance layer, two pipelines, and no shared serving path:
 # MAGIC
-# MAGIC - **churn** — offline time series feature tables, a Lakeflow Job, batch scoring, a
+# MAGIC - **churn**: offline time series feature tables, a Lakeflow Job, batch scoring, a
 # MAGIC   holdout nobody touches, monthly monitoring.
-# MAGIC - **risk** — Structured Streaming, an online store, a route-optimized endpoint,
+# MAGIC - **risk**: Structured Streaming, an online store, a route-optimized endpoint,
 # MAGIC   inference tables, rules beside the model, daily monitoring.
 # MAGIC
 # MAGIC Mixing them adds latency to the side that does not need it and gives the side that

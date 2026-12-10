@@ -10,14 +10,14 @@ not really been tested.
 | | Claim | Verdict | What actually happens |
 | :-- | :--- | :--- | :--- |
 | 1 | The threshold is 0.77 from the costs, not 0.5 | 🔴 Contradicted | 0.77 costs more than the 0.5 it replaces. The scores are miscalibrated exactly where the decision is made. |
-| 2 | Uplift modelling is the next step after holdouts | 🔴 Contradicted | As a ranker it loses to the plain risk score. As a screen it beats it by 14%. |
+| 2 | Uplift modeling is the next step after holdouts | 🔴 Contradicted | As a ranker it loses to the plain risk score. As a screen it beats it by 14%. |
 | 3 | Fraud needs tight drift alerts | 🟡 Qualified | Distribution drift never fires on a real attack. The flag rate does, in three days. |
 
 ---
 
 ## 1. The dollar threshold is a starting point, not an answer
 
-**Claim** ([CST-01](claims.md#cst-01)) — blocking a good customer costs $500 and a missed
+**Claim** ([CST-01](claims.md#cst-01)): blocking a good customer costs $500 and a missed
 fraud costs $150, so block when `p > 500/(500+150) = 0.77`. Not 0.5.
 
 **What happens.** The arithmetic is right. The threshold it produces is worse than the
@@ -59,22 +59,22 @@ check on the part of the score distribution where no decisions happen.
 What never happens is that 0.5 turns out to be right. The measured optimum here is 0.38, and
 0.38 beats 0.5 by 14%.
 
-**Where it runs** — [`02_risk_realtime_pipeline.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/02_risk_realtime_pipeline.py),
+**Where it runs**: [`02_risk_realtime_pipeline.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/02_risk_realtime_pipeline.py),
 section 5. Related claims: [CST-01](claims.md#cst-01), [MET-03](claims.md#met-03).
 
 ---
 
-## 2. Uplift modelling works as a screen, not as a ranker
+## 2. Uplift modeling works as a screen, not as a ranker
 
-**Claim** ([FBK-06](claims.md#fbk-06)) — with holdout groups in place, the next step is
-uplift modelling: target the people who can actually be persuaded (Ascarza 2018).
+**Claim** ([FBK-06](claims.md#fbk-06)): with holdout groups in place, the next step is
+uplift modeling: target the people who can actually be persuaded (Ascarza 2018).
 
 **The premise is confirmed.** 40% of the top risk decile cannot be saved, and 6% are
 sleeping dogs who leave *because* you called. That composition problem is real and it is
 exactly as described.
 
 **The prescription is not.** A treatment-effect model fitted on a quarter of randomised
-campaigns — roughly 3,000 contacted and 3,000 control — ranks *worse* than the plain churn
+campaigns, roughly 3,000 contacted and 3,000 control, ranks *worse* than the plain churn
 score:
 
 | Strategy for spending 200 calls | Customers kept | Lost causes called | Sleeping dogs called |
@@ -96,7 +96,7 @@ estimating *who* responds:
 
 An uplift estimate is a difference between two noisy quantities, and here the noise is
 larger than the thing being measured. Ranking by it throws away the one strong signal
-available — the churn probability — and replaces it with noise.
+available, the churn probability, and replaces it with noise.
 
 ### What to do instead
 
@@ -109,28 +109,28 @@ screen = uplift > 0                      # only the sign is used
 chosen  = rank_by(score, where=screen)[:budget]
 ```
 
-That keeps 21.9 customers per 200 calls against 19.2 for risk alone — a 14% improvement, and
+That keeps 21.9 customers per 200 calls against 19.2 for risk alone: a 14% improvement, and
 it drops 633 of 1,682 eligible accounts before ranking.
 
 Two smaller lessons in the same table:
 
 - **The estimator matters.** A T-learner (one outcome model per arm) is what everyone writes
   first and it is a variance trap: each arm carries its own error and the difference carries
-  both. The transformed-outcome estimator — rewrite the outcome so its conditional mean *is*
-  the treatment effect, then regress on it once — beats it here, and it is barely more code.
+  both. The transformed-outcome estimator, rewrite the outcome so its conditional mean *is*
+  the treatment effect, then regress on it once, beats it here, and it is barely more code.
 - **The headroom is real but expensive.** A clairvoyant list keeps 72.7. Most of the gap
   between 21.9 and 72.7 buys more experiments, not a better model.
 
 Treating an uplift score as a league table is how uplift projects get cancelled.
 
-**Where it runs** — [`04_feedback_loops.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/04_feedback_loops.py), section A3. Related
+**Where it runs**: [`04_feedback_loops.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/04_feedback_loops.py), section A3. Related
 claims: [FBK-05](claims.md#fbk-05), [FBK-06](claims.md#fbk-06).
 
 ---
 
 ## 3. Monitor the flag rate, not only the feature distributions
 
-**Claim** ([MON-02](claims.md#mon-02)) — fraud goes stale in days, so that side needs tight
+**Claim** ([MON-02](claims.md#mon-02)): fraud goes stale in days, so that side needs tight
 alerts and fast retraining.
 
 **The conclusion is right and the instrument is wrong.** Population PSI never crosses its
@@ -139,7 +139,7 @@ is **0.72% of traffic**. A statistic computed over the whole population cannot s
 that small, and lowering the threshold until it does produces an alert every week for
 reasons that are never attacks.
 
-What catches it is the **flag rate** — the share of traffic scoring above the challenge band.
+What catches it is the **flag rate**: the share of traffic scoring above the challenge band.
 The attack is concentrated exactly where the flag rate looks, so a signal that is invisible
 in aggregate is obvious in the tail. It fires on day 203, three days after the tactics
 changed and 87 days before a chargeback-based chart could move.
@@ -152,7 +152,7 @@ monitor that looked fine and would have been muted within a fortnight.
 **A single day is too noisy to page on.** At a 0.4% baseline a day sees about five flagged
 transactions, and five events double by chance roughly twice a month. "The flag rate has
 doubled" fired on 30% of quiet days. The fix is a trailing week and a binomial z-score,
-which prices the count against the volume that produced it — so the same threshold means the
+which prices the count against the volume that produced it, so the same threshold means the
 same thing on a Sunday and on Black Friday.
 
 **The alarm needs a rolling reference, not a fixed one.** The pre-attack flag rate on this
@@ -175,7 +175,7 @@ A drift metric and an alarm want different references, and this is the distincti
 
 Run both. Alarm on the second.
 
-**Where it runs** — [`05_monitoring_two_clocks.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/05_monitoring_two_clocks.py). Related
+**Where it runs**: [`05_monitoring_two_clocks.py`](https://github.com/santoshshinde2012/churn-vs-risk-poc/blob/main/05_monitoring_two_clocks.py). Related
 claims: [MON-02](claims.md#mon-02), [MON-03](claims.md#mon-03).
 
 ---

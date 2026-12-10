@@ -15,7 +15,7 @@ exists to make that automatic rather than a matter of care.
 
 ```bash
 .venv/bin/python -m ruff check .        # lint
-.venv/bin/python -m pytest              # 49 tests
+.venv/bin/python -m pytest              # 55 tests
 .venv/bin/python run_all.py             # full run, ledger, dashboard
 git diff --exit-code docs/claims.md     # ledger re-rendered and committed?
 ```
@@ -47,7 +47,7 @@ tolerances are already generous enough to absorb platform floating-point differe
 ## What good changes look like
 
 **Comments explain why, not what.** The code says what it does. A comment earns its place by
-explaining a decision that is not obvious from reading it — why the blocklist excludes
+explaining a decision that is not obvious from reading it: why the blocklist excludes
 devices with legitimate history, why the holdout is hashed rather than drawn, why the
 threshold is derived rather than typed in. Several comments in this repo document a mistake
 that was made and measured; those are the most valuable ones.
@@ -65,19 +65,19 @@ look *better* and nothing else would notice.
 
 1. Add an entry to `docs/claims.yaml` with a verdict, `tested_by`, a `docs:` anchor that
    exists, and at least one evidence pointer.
-2. `qualified` and `contradicted` claims must carry a `caveat` explaining themselves — the
+2. `qualified` and `contradicted` claims must carry a `caveat` explaining themselves: the
    verifier enforces this.
 3. Run `python scripts/verify_claims.py --render` and commit `docs/claims.md`.
 
 ## Style
 
 - Ruff config lives in [`pyproject.toml`](pyproject.toml); line length 96.
-- The numbered pipeline scripts compute at module level on purpose — they are meant to be
+- The numbered pipeline scripts compute at module level on purpose: they are meant to be
   read top to bottom like a document. Reusable machinery belongs in `churnrisk/`.
 - Figures use `churnrisk/viz.py` so every plot in the repo shares one style.
 - Diagrams under `docs/images/*.svg` are hand-authored so they diff as text. Render them
   with `rsvg-convert -w 1040 file.svg -o /tmp/check.png` and actually look at the result
-  before committing — three real bugs in this repo were found that way.
+  before committing: three real bugs in this repo were found that way.
 
 ## Reporting problems
 
@@ -86,7 +86,7 @@ look *better* and nothing else would notice.
 - Security: see [SECURITY.md](SECURITY.md).
 - Disagreements with a finding: those are the most welcome kind of issue. Bring the numbers.
 
-## Licence
+## License
 
 By contributing you agree that your contributions are licensed under
 [Apache-2.0](LICENSE), the same as the rest of the project.
